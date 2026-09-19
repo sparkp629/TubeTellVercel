@@ -1,0 +1,545 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>SubSoar – YouTube Transcript & Subtitle Search (Chrome Extension)</title>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Primary SEO description -->
+  <meta name="description"
+    content="Search YouTube transcripts and subtitles instantly. Find any word or quote, jump to exact timestamps, browse transcripts, and optionally chat with AI using your own API key (BYOK) with SubSoar." />
+
+  <!-- Robots -->
+  <meta name="robots" content="index, follow" />
+
+  <!-- PWA / app name -->
+  <meta name="application-name" content="SubSoar – YouTube Transcript & Subtitle Search" />
+
+  <!-- Canonical -->
+  <link rel="canonical" href="https://subsoar.com/" />
+
+  <!-- Styles & favicon -->
+  <link rel="stylesheet" href="assets/styles.css" />
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+
+  <!-- Apple Touch Icon -->
+  <link rel="apple-touch-icon" href="/assets/logo.svg" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="SubSoar – YouTube Transcript & Subtitle Search" />
+  <meta property="og:description"
+    content="Search YouTube transcripts and subtitles instantly. Jump to timestamps, browse transcripts, and optionally chat with AI using your own API key." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://subsoar.com/" />
+  <meta property="og:image" content="https://subsoar.com/assets/og-subsoar.png" />
+  <meta property="og:site_name" content="SubSoar" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SubSoar – YouTube Transcript & Subtitle Search" />
+  <meta name="twitter:description"
+    content="Free YouTube transcript & subtitle search. Find any word, jump to timestamps, and optionally chat with AI using your own API key." />
+  <meta name="twitter:image" content="https://subsoar.com/assets/og-subsoar.png" />
+
+  <!-- Structured data: SoftwareApplication -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "SubSoar",
+    "operatingSystem": "Chrome",
+    "applicationCategory": "BrowserExtension",
+    "url": "https://subsoar.com/",
+    "image": "https://subsoar.com/assets/og-subsoar.png",
+    "description": "Chrome extension for searching YouTube transcripts and subtitles, jumping to timestamps, and optionally chatting with AI using your own API key.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0.00",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+
+  <!-- Structured data: FAQPage -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "inLanguage": "en",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Does SubSoar store my YouTube video history?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. SubSoar indexes subtitles locally in your browser and does not keep a log of which videos you watch or which timestamps you jump to. Local caches stay on your device and can be cleared at any time."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is SubSoar a Chrome extension for searching YouTube transcripts and subtitles?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. SubSoar lets you search YouTube transcripts and subtitles, see all matching lines with timestamps, and jump instantly to those moments."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does SubSoar require an OpenAI (or other LLM) API key?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Transcript and subtitle search is completely free and does not require an account or API key. The Pro version includes AI chat and semantic transcript search using your own API key, stored only in the extension and sent directly to your AI provider."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How does Stripe fit into SubSoar Pro?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "SubSoar is free to download and use. Pro is an optional one-time upgrade ($4.99 lifetime). Payments are handled entirely by Stripe. We never see your card details. We keep only a minimal record that your Pro license is active so the extension can unlock features."
+        }
+      }
+    ]
+  }
+  </script>
+
+  <!-- Structured data: Organization -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "SubSoar",
+    "url": "https://subsoar.com/",
+    "logo": "https://subsoar.com/assets/logo.svg"
+  }
+  </script>
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-2G0XZHXG1R"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-2G0XZHXG1R');
+  </script>
+</head>
+
+<body>
+  <div class="page-wrap">
+    <nav>
+      <div class="nav-inner">
+        <a href="index.html" class="logo">
+          <div class="logo-mark">S</div>
+          <div class="logo-text">SubSoar</div>
+        </a>
+        <div class="nav-links">
+          <a href="#how-it-works" class="nav-current">How it works</a>
+          <a href="youtube-transcript-search.html">Transcript search</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#faq">FAQ</a>
+          <a href="privacy.html">Privacy</a>
+          <a href="terms.html">Terms</a>
+          <a href="https://chromewebstore.google.com/detail/subsoar/nbfgkkdcfdgmliaipbfddibjohldapbp" target="_blank"
+            rel="noopener noreferrer" class="nav-install" data-ga="add_to_chrome_nav">
+            Install for Chrome
+          </a>
+        </div>
+      </div>
+
+    </nav>
+
+    <main>
+      <!-- HERO -->
+      <section class="hero">
+        <div class="hero-text">
+          <div class="hero-tags">
+            <span class="tag-pill">YouTube transcript search</span>
+            <span class="tag-pill">Subtitle search</span>
+            <span class="tag-pill">Chrome extension</span>
+          </div>
+
+          <h1>Search YouTube transcripts. Jump to the moment.</h1>
+
+          <p class="lede">
+            SubSoar is a lightweight Chrome extension that lets you search YouTube subtitles and transcripts instantly.
+            Type any word or phrase, see every match, and jump straight to the exact timestamp.
+          </p>
+
+          <p class="lede-secondary">
+            Read
+            <a class="inline-link" href="youtube-transcript-search.html">
+              our page on YouTube transcript search
+            </a>for more details.
+          </p>
+
+          <div class="hero-cta">
+            <a class="button button-primary"
+              href="https://chromewebstore.google.com/detail/subsoar/nbfgkkdcfdgmliaipbfddibjohldapbp" target="_blank"
+              rel="noopener noreferrer" data-ga="add_to_chrome_hero">
+              Add to Chrome
+            </a>
+
+            <a class="button button-ghost" href="#how-it-works">
+              How it works
+            </a>
+
+            <div class="hero-note">
+              Transcript + subtitle search is free. Pro adds AI chat (BYOK).
+            </div>
+          </div>
+        </div>
+
+        <aside class="hero-video-column" aria-label="SubSoar demo">
+          <div class="hero-video-wrapper">
+            <video id="demoVideo" class="hero-video" title="SubSoar YouTube transcript search demo"
+              src="assets/subsoar-demo1.mp4" autoplay loop muted playsinline preload="metadata"
+              aria-label="Demo of SubSoar searching a YouTube video's transcript and jumping to timestamps"></video>
+            <button id="muteToggle" class="mute-toggle" type="button">
+              Unmute
+            </button>
+          </div>
+          <div class="hero-video-caption">
+            <h2>See SubSoar in action.</h2>
+            <p>
+              Search any YouTube transcript like a document, click a result, and jump straight to the timestamp.
+              Perfect for podcasts, lectures, interviews, tutorials, and long-form content.
+            </p>
+          </div>
+        </aside>
+      </section>
+
+      <!-- HOW IT WORKS -->
+      <section id="how-it-works" class="section">
+        <div class="section-inner">
+          <h2>How SubSoar works</h2>
+          <p>
+            SubSoar lives in your Chrome toolbar. Open a YouTube video, click the icon, and SubSoar pulls the
+            transcript,
+            builds a fast local index, and lets you search subtitles and transcripts instantly.
+            If you’re searching Google for this, see our guide to
+            <a href="youtube-transcript-search.html">YouTube transcript search</a>.
+          </p>
+          <div class="features-grid">
+            <div class="feature-card">
+              <h3>Search transcripts instantly</h3>
+              <p>
+                Type a word or phrase and SubSoar highlights every matching subtitle line.
+                Under the hood it supports exact, partial, and fuzzy-style matching.
+              </p>
+            </div>
+            <div class="feature-card">
+              <h3>Jump to the exact moment</h3>
+              <p>
+                Every result includes a timestamp. Click once and YouTube jumps to that line and resumes playback,
+                so you can rewatch or clip it instantly.
+              </p>
+            </div>
+            <div class="feature-card">
+              <h3>Chat with AI about the video (Pro)</h3>
+              <p>
+                With Pro, ask questions like “Where do they mention X?” or “Summarise the guest’s main argument” and
+                jump right to the relevant parts.
+              </p>
+            </div>
+            <div class="feature-card">
+              <h3>BYOK + privacy-first</h3>
+              <p>
+                Plug in your own API key (OpenAI, Anthropic, Perplexity). Calls go directly from your browser to the
+                LLM.
+                We don’t proxy or store prompts.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRICING -->
+      <section id="pricing" class="section">
+        <div class="section-inner columns-two pricing-with-video">
+          <div class="pricing-left">
+            <h2>Free where it should be. Simple when it isn’t.</h2>
+            <p>
+              Transcript and subtitle search is free forever. No account, no login.
+              Install the extension, search, and bounce between key moments with zero setup.
+            </p>
+            <p>
+              When you’re ready for AI-powered discovery and chat, upgrade once to Pro and keep it for the lifetime of
+              the product.
+            </p>
+
+            <div class="pricing-box">
+              <div class="pricing-label">Pro · Lifetime</div>
+              <div class="pricing-amount">$4.99</div>
+
+              <ul class="pricing-list" style="margin-top: 10px;">
+                <li>Semantic transcript search powered by your LLM</li>
+                <li>AI chat about any YouTube video you open</li>
+                <li>Bring your own API key (BYOK)</li>
+                <li>No recurring fees. Lifetime updates.</li>
+              </ul>
+              <div style="margin-top: 12px; font-size: 12px; color: var(--muted);">
+                Billing is handled securely via Stripe. You manage your purchase and
+                license directly inside the extension settings.
+              </div>
+            </div>
+          </div>
+
+          <aside class="pricing-video-column" aria-label="SubSoar Pro demo">
+            <div class="hero-video-wrapper">
+              <video id="demoVideo2" class="hero-video" title="SubSoar Pro demo" src="assets/subsoar-demo2.mp4" loop
+                muted playsinline preload="metadata"
+                aria-label="Demo of SubSoar chatting with an LLM about a YouTube video"></video>
+              <button id="muteToggle2" class="mute-toggle" type="button">
+                Unmute
+              </button>
+            </div>
+            <div class="hero-video-caption">
+              <h2>Pro in a single click.</h2>
+              <p>
+                See how SubSoar Pro uses your LLM to rank results, answer questions about the video,
+                and help you find “that one part” even when you don’t remember the exact wording.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- INSTALL -->
+      <section id="install" class="section">
+        <div class="section-inner">
+          <h2>Install in under a minute.</h2>
+          <p>
+            SubSoar is a Chrome extension. Once installed, it’s always one click away while you watch YouTube.
+          </p>
+          <div class="features-grid">
+            <div class="feature-card">
+              <h3>1 · Add the extension</h3>
+              <p>
+                Install from the Chrome Web Store. SubSoar appears as an icon in your toolbar.
+              </p>
+            </div>
+            <div class="feature-card">
+              <h3>2 · Pin it</h3>
+              <p>
+                Pin SubSoar so it’s available on every YouTube tab. Open a video and click the icon.
+              </p>
+            </div>
+            <div class="feature-card">
+              <h3>3 · (Optional) Unlock Pro</h3>
+              <p>
+                Open settings, purchase Pro via Stripe, and paste your API key. AI search and chat are just another tab.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ / PRIVACY -->
+      <section id="faq" class="section">
+        <div class="section-inner">
+          <div class="privacy-with-video">
+            <!-- LEFT COLUMN -->
+            <div class="privacy-left">
+              <h2>Privacy-first by design.</h2>
+              <p>
+                Free subtitle search runs entirely in your browser. SubSoar indexes subtitles locally and doesn’t upload
+                them to our servers. For more detail, see the full <a href="privacy.html">SubSoar Privacy Policy</a>.
+              </p>
+              <p>
+                For Pro, your LLM API key is stored only in the extension and used directly from your browser to call
+                your provider. We don’t see or log your prompts.
+              </p>
+
+              <!-- Top two FAQ cards -->
+              <div class="faq-top-grid">
+                <div class="feature-card">
+                  <h3>Do you store my video history?</h3>
+                  <p>
+                    No. We don’t keep a log of which videos you watch or which timestamps you jump to.
+                    Local caches stay in your browser and can be cleared any time.
+                  </p>
+                </div>
+
+                <div class="feature-card">
+                  <h3>How does Stripe fit in?</h3>
+                  <p>
+                    SubSoar is free to download and use. Pro is optional and costs $4.99 for lifetime access.
+                    Payments are handled entirely by Stripe. We never see your card details.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT COLUMN (demo video #3) -->
+            <aside class="privacy-video-column" aria-label="SubSoar privacy demo">
+              <div class="hero-video-wrapper">
+                <video id="demoVideo3" class="hero-video" src="assets/subsoar-demo3.mp4" loop muted playsinline
+                  preload="metadata"
+                  aria-label="Demo of SubSoar indexing subtitles locally and staying private"></video>
+                <button id="muteToggle3" class="mute-toggle" type="button">
+                  Unmute
+                </button>
+              </div>
+
+              <div class="hero-video-caption">
+                <h2>Privacy in action.</h2>
+                <p>
+                  See how subtitle indexing is done locally — nothing leaves your browser, even when using Pro.
+                </p>
+              </div>
+            </aside>
+          </div>
+
+          <!-- Bottom two FAQ cards -->
+          <div class="faq-bottom-grid">
+            <div class="feature-card">
+              <h3>Is SubSoar a Chrome extension for searching YouTube subtitles?</h3>
+              <p>
+                Yes. SubSoar lets you search YouTube subtitles and transcripts, see all matching lines with timestamps,
+                and jump instantly to those moments.
+              </p>
+            </div>
+
+            <div class="feature-card">
+              <h3>Does SubSoar require an OpenAI (or other LLM) API key?</h3>
+              <p>
+                Transcript search is free and does not require an account or API key.
+                Pro includes AI chat and semantic transcript search using your own API key, stored only in the
+                extension.
+                For details, see our <a href="terms.html">Terms &amp; Conditions</a>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <div class="footer-top">
+          <span>© <span id="year"></span> SubSoar · subsoar.com</span>
+          <div class="footer-links">
+            <a href="privacy.html">Privacy</a>
+            <a href="terms.html">Terms</a>
+          </div>
+        </div>
+
+        <span class="footer-tagline">
+          SubSoar is a YouTube transcript search Chrome extension for searching subtitles and jumping to timestamps,
+          with optional AI chat using your own API key.
+        </span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const yearEl = document.getElementById("year");
+      if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+      const video1 = document.getElementById("demoVideo");
+      const video2 = document.getElementById("demoVideo2");
+      const video3 = document.getElementById("demoVideo3");
+      const muteBtn1 = document.getElementById("muteToggle");
+      const muteBtn2 = document.getElementById("muteToggle2");
+      const muteBtn3 = document.getElementById("muteToggle3");
+
+      function setupMuteToggle(video, button) {
+        if (!video || !button) return;
+
+        video.muted = true;
+        video.volume = 1;
+        button.textContent = "Unmute";
+
+        button.addEventListener("click", function () {
+          if (video.muted) {
+            video.muted = false;
+            video.volume = 1;
+            video.play().catch(() => { });
+            button.textContent = "Mute";
+          } else {
+            video.muted = true;
+            button.textContent = "Unmute";
+          }
+        });
+      }
+
+      setupMuteToggle(video1, muteBtn1);
+      setupMuteToggle(video2, muteBtn2);
+      setupMuteToggle(video3, muteBtn3);
+
+      const managedVideos = [video1, video2, video3].filter(Boolean);
+      if (!managedVideos.length) return;
+
+      let activeVideo = null;
+      const visibility = new Map();
+
+      function setActiveVideo(target) {
+        if (!target || target === activeVideo) return;
+        activeVideo = target;
+
+        managedVideos.forEach((vid) => {
+          if (vid === target) {
+            vid.play().catch(() => { });
+          } else {
+            vid.pause();
+          }
+        });
+      }
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            visibility.set(entry.target, entry.intersectionRatio);
+          });
+
+          let best = null;
+          let bestRatio = 0.25;
+
+          managedVideos.forEach((vid) => {
+            const r = visibility.get(vid) || 0;
+            if (r > bestRatio) {
+              best = vid;
+              bestRatio = r;
+            }
+          });
+
+          if (best) setActiveVideo(best);
+        },
+        { threshold: [0, 0.25, 0.5, 0.75, 1] }
+      );
+
+      managedVideos.forEach((vid) => observer.observe(vid));
+
+      if (video1) {
+        video1.play().catch(() => { });
+        setActiveVideo(video1);
+      }
+    });
+  </script>
+
+
+
+  <!-- GA click tracking -->
+  <script>
+    document.addEventListener("click", function (e) {
+      const el = e.target.closest("[data-ga]");
+      if (!el) return;
+
+      const eventName = el.getAttribute("data-ga");
+
+      if (typeof gtag === "function") {
+        gtag("event", "click", {
+          event_category: "engagement",
+          event_label: eventName,
+          value: 1
+        });
+      }
+    });
+  </script>
+</body>
+
+</html>

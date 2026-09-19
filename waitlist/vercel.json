@@ -1,6 +1,5 @@
 {
-  "nodejs": "22.x",
-  "installCommand": "npm install",
   "buildCommand": "npm run build",
-  "outputDirectory": ".next"
+  "outputDirectory": ".next",
+  "installCommand": "npm install"
 }

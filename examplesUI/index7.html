@@ -1,0 +1,833 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>SearchTube | Search Videos Across the Internet Television Ecosystem</title>
+  <!-- Icons -->
+  <link rel="apple-touch-icon" sizes="57x57" href="/searchtube/images/apple-icon-57x57.png">
+  <link rel="apple-touch-icon" sizes="60x60" href="/searchtube/images/apple-icon-60x60.png">
+  <link rel="apple-touch-icon" sizes="72x72" href="/searchtube/images/apple-icon-72x72.png">
+  <link rel="apple-touch-icon" sizes="76x76" href="/searchtube/images/apple-icon-76x76.png">
+  <link rel="apple-touch-icon" sizes="114x114" href="/searchtube/images/apple-icon-114x114.png">
+  <link rel="apple-touch-icon" sizes="120x120" href="/searchtube/images/apple-icon-120x120.png">
+  <link rel="apple-touch-icon" sizes="144x144" href="/searchtube/images/apple-icon-144x144.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="/searchtube/images/apple-icon-152x152.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/searchtube/images/apple-icon-180x180.png">
+  <link rel="icon" type="image/png" sizes="192x192"  href="/searchtube/images/android-icon-192x192.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/searchtube/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/searchtube/images/favicon-96x96.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/searchtube/images/favicon-16x16.png">
+  <link rel="manifest" href="/searchtube/images/manifest.json">
+  <meta name="msapplication-TileColor" content="#ffffff">
+  <meta name="msapplication-TileImage" content="/searchtube/images/ms-icon-144x144.png">
+  <!-- /Icons -->
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="/libs/fontawesome/css/all.min.css">
+  <style>
+    :root { --bg:#0b1120; --bg2:#111a2e; --card:#16203a; --border:#243049; --text:#e7ecf5; --muted:#93a0bd; --accent:#3b82f6; --accent2:#ef4444; }
+    * { box-sizing:border-box; }
+
+
+    
+    /*
+    html, body { 
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+      margin:0; 
+      background-color:var(--bg); 
+      color:var(--text); 
+      font:15px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      background-image: url('/searchtube/images/homea.jpg');
+      background-size: 100% 100%; 
+      background-position: center center; 
+      background-repeat: no-repeat;
+      width: 100%;
+      height: 100%;
+    }
+    */
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg, #05070d); /* kills the white strip below the 100vh hero */
+      font:15px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      color:var(--text); 
+    }
+    /* normal document flow so results scroll; the landing hero fills viewport-minus-header (measured in JS) */
+
+    /* 1. Container keeps everything grouped */
+    .video-bg-container {
+      position: relative;
+      width: 100%;
+      min-height: calc(100vh - var(--st-header, 93px));   /* fill viewport minus the measured header */
+      display: flex;    /* lets the overlay stretch to full height */
+      overflow: hidden;
+      /* IMAGE is the base layer — the fallback shown wherever the video can't play. */
+      background: #05070d url('/searchtube/images/homea.jpg') center center / cover no-repeat;
+      /* form a stacking context so the z-index:-1 video sits ABOVE this background (not hidden by it). */
+      isolation: isolate;
+    }
+    .video-bg-container[hidden] { display: none; }
+
+    /* 2. Video stretches and locks behind text */
+    .video-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      /* Acts like background-size: cover for video elements */
+      object-fit: cover; 
+      /* Places it completely behind layout elements */
+      z-index: -1; 
+    }
+
+    /* 3. Content overlay sits perfectly on top */
+    .content-overlay {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      min-height: 0;
+      color: #ffffff;
+      text-shadow: 0 2px 14px rgba(0,0,0,.7); /* legibility over the busy video/image */
+    }
+    .content-overlay .st-tagline { color:#cdd6e4; font-size:14px; margin-top:6px; text-shadow:0 1px 8px rgba(0,0,0,.6); }
+    .content-overlay h1 {
+      color:var(--text); 
+      font:15px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      font-size: 40px;
+      font-weight: 700;
+      text-align: center
+    }
+    .content-overlay span {
+      color: #f42d2d;
+      font-weight: 900;
+      text-align: center
+      }
+    .content-overlay p {
+      color:var(--text); 
+      font:15px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      font-size: 20px;
+      font-weight: bold;
+      text-align: center
+    }
+
+
+
+    a { color:inherit; text-decoration:none; }
+    mark.hl { background:rgba(245,158,11,.28); color:#f7c873; border-radius:2px; padding:0 1px; }
+
+    .st-top { 
+      height: 90px; 
+      position:relative; 
+      background:linear-gradient(180deg,var(--bg2),var(--bg)); 
+      border-bottom:1px solid var(--border); 
+      /*padding:16px 22px; */
+      flex:0 0 auto; 
+    }
+
+    .st-topwrap {
+      max-width:1200px;
+      margin:0 auto;
+      height:100%;
+      display:flex;
+      align-items:center;
+      gap:22px;
+      padding:0 22px;
+    }
+
+
+    /* hamburger + left nav drawer */
+    .st-burger { position:absolute; left:16px; top:50%; transform:translateY(-50%); z-index:6; width:42px; height:42px; display:flex; align-items:center; justify-content:center; border:1px solid var(--border); border-radius:9px; background:var(--card); color:var(--text); font-size:17px; cursor:pointer; }
+    .st-burger:hover { border-color:var(--accent); color:var(--accent); }
+    @media (max-width:1272px){ .st-topwrap { padding-left:64px; } }  /* clear the absolute hamburger */
+    .st-nav-scrim { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:1100; }
+    .st-nav-scrim[hidden]{ display:none; }
+    .st-nav { position:fixed; top:0; left:0; bottom:0; width:280px; max-width:84vw; z-index:1101; background:var(--bg2); border-right:1px solid var(--border); padding:16px; transform:translateX(-100%); transition:transform .22s; display:flex; flex-direction:column; gap:3px; overflow-y:auto; }
+    .st-nav.open { transform:none; }
+    .st-nav-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid var(--border); }
+    .st-nav-brand { font-weight:800; font-size:18px; } .st-nav-brand b { color:var(--accent2); }
+    .st-nav-x { background:none; border:none; color:var(--text); font-size:26px; line-height:1; cursor:pointer; }
+    .st-nav-link { display:flex; align-items:center; gap:11px; padding:11px 12px; border-radius:9px; color:var(--text); font-size:14.5px; font-weight:600; }
+    .st-nav-link:hover { background:var(--card); color:var(--accent); }
+    .st-nav-link i { width:18px; text-align:center; color:var(--muted); }
+    .st-nav-link:hover i { color:var(--accent); }
+    .st-nav-sec { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:700; margin:14px 12px 4px; }
+    
+    .st-logo { font-size:21px; font-weight:800; letter-spacing:-.5px; display:flex; align-items:center; gap:9px; cursor:pointer; }
+    .st-logo i { color:var(--accent2); } .st-logo span { color:var(--accent); }
+    .st-search { display:flex; gap:9px; flex:1; min-width:280px; }
+    .st-search input { flex:1; min-width:0; padding:11px 15px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:14.5px; }
+    .st-search input:focus { outline:none; border-color:var(--accent); }
+    .st-search button { padding:0 18px; border:none; border-radius:10px; background:var(--accent); color:#fff; font-weight:700; cursor:pointer; }
+    /* legacy-style search toggle: on narrow screens the logo flips to a full-width search bar */
+    .st-searchtoggle { display:none; flex:none; margin-left:auto; width:44px; height:44px; align-items:center; justify-content:center; border:none; border-radius:10px; background:var(--accent); color:#fff; font-size:15px; cursor:pointer; }
+    @media (max-width:560px){
+      .st-search { display:none; }                          /* hidden until the toggle is tapped */
+      .st-searchtoggle { display:flex; position:absolute; right:16px; top:50%; transform:translateY(-50%); margin-left:0; }  /* pin to the right */
+      .st-topwrap { justify-content:center; padding-left:70px; padding-right:70px; }  /* center the logo + breathing room from burger/toggle */
+      .st-search button[type=submit] { display:none; }       /* full-screen: press Enter to search */
+      .st-top.search-open .st-logo { display:none; }          /* flip the logo out... */
+      .st-top.search-open .st-search { display:flex; flex:1; min-width:0; }/* ...for the full-width search bar (min-width:0 so it fits inside the padded header on narrow phones) */
+      .st-top.search-open .st-searchtoggle { background:var(--card); border:1px solid var(--border); }
+    }
+    .st-body { margin:22px auto; padding:0 22px 70px; width:100%; }
+    .st-body[hidden] { display:none; }
+    /* hero (no query) */
+    .st-hero { text-align:center; padding:80px 20px; }
+    .st-hero h1 { font-size:30px; font-weight:800; margin:0 0 6px; }
+    .st-hero p { color:var(--muted); margin:0 0 26px; }
+    /* hero search bar — small screens only (header search collapses to an icon there) */
+    .st-herosearch { display:none; gap:9px; width:90%; max-width:420px; margin:20px auto 0; }
+    .st-herosearch input { flex:1; min-width:0; padding:12px 15px; border-radius:10px; border:1px solid var(--border); background:rgba(10,15,25,.72); color:var(--text); font-size:15px; }
+    .st-herosearch input:focus { outline:none; border-color:var(--accent); }
+    .st-herosearch button { flex:none; padding:0 16px; border:none; border-radius:10px; background:var(--accent); color:#fff; font-size:15px; cursor:pointer; }
+    @media (max-width:560px){ .st-herosearch { display:flex; } }
+    /* results layout */
+    .st-meta { color:var(--muted); font-size:13.5px; margin-bottom:14px; }
+    .st-meta b { color:var(--text); }
+    .st-cols { display:grid; grid-template-columns:1fr 250px; gap:26px; align-items:start; }
+    @media (max-width:820px){ .st-cols { grid-template-columns:1fr; } .st-side { order:-1; } }
+    .st-list { display:flex; flex-direction:column; gap:14px; }
+    .st-tier-divider { margin:6px 0 -2px; padding-top:12px; border-top:1px dashed var(--border-color,#1d3a55); color:var(--text-secondary,#9aa3af); font-size:.82rem; letter-spacing:.02em; }
+    .st-row { display:grid; grid-template-columns:200px 1fr; grid-template-areas:"thumb title" "thumb body"; gap:4px 15px; align-items:start; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:13px; }
+    .st-rthumb { grid-area:thumb; align-self:start; position:relative; width:200px; aspect-ratio:16/9; border-radius:9px; overflow:hidden; background:#0a0f1c; cursor:pointer; }
+    /* tablet + phone: reflow to title -> full-width inline player -> meta (legacy mobile layout) */
+    @media (max-width:1024px){
+      .st-row { grid-template-columns:1fr; grid-template-areas:"title" "thumb" "body"; }
+      .st-rthumb { width:100%; align-self:stretch; }
+    }
+    .st-rthumb img { width:100%; height:100%; object-fit:cover; }
+    .st-rthumb .pl { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:30px; color:#fff; background:rgba(0,0,0,.3); opacity:0; transition:.12s; }
+    .st-rthumb:hover .pl { opacity:1; }
+    .st-stop { position:absolute; top:7px; right:7px; z-index:3; width:30px; height:30px; padding:0; border:none; border-radius:50%; background:rgba(0,0,0,.62); color:#fff; font-size:20px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+    .st-stop:hover { background:rgba(0,0,0,.85); }
+    .st-rbody { grid-area:body; min-width:0; display:flex; flex-direction:column; gap:5px; }
+    .st-rtitle { grid-area:title; font-weight:700; font-size:16px; line-height:1.3; }
+    .st-rmeta { color:var(--muted); font-size:11.5px; text-transform:uppercase; letter-spacing:.03em; display:flex; gap:8px; flex-wrap:wrap; }
+    .st-rmeta .net { color:var(--accent); font-weight:700; }
+    .st-chlogo { width:16px; height:16px; border-radius:4px; object-fit:cover; vertical-align:-3px; margin-right:5px; background:#0c1e34; }
+    .st-chan { color:var(--text-primary,#e6edf3); font-weight:800; cursor:pointer; text-decoration:none; border-bottom:1px dotted var(--accent,#0b9fd8); }
+    .st-chan:hover { color:var(--accent,#0b9fd8); }
+    /* Unregistered channel — a name on a video, not a navigable entity: no link affordance. */
+    .st-chan-plain { color:var(--text-secondary,#9aa3af); font-weight:600; cursor:default; border-bottom:none; }
+    .st-chan-plain:hover { color:var(--text-secondary,#9aa3af); }
+    .st-rdesc { color:var(--muted); font-size:13px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .st-ract { margin-top:auto; padding-top:8px; display:flex; gap:9px; flex-wrap:wrap; }
+    .st-btn { font:inherit; font-size:12.5px; font-weight:700; border-radius:8px; padding:7px 13px; cursor:pointer; border:1px solid transparent; display:inline-flex; align-items:center; gap:6px; }
+    .st-btn-primary { background:var(--accent2); color:#fff; } .st-btn-primary:hover { filter:brightness(1.08); }
+    .st-btn-ghost { background:transparent; color:var(--text); border-color:var(--border); } .st-btn-ghost:hover { border-color:var(--accent); }
+    .st-btn-own { color:#16a34a; border-color:#16a34a55; } .st-btn-own:hover { background:#16a34a; color:#fff; border-color:#16a34a; }
+    /* sidebar */
+    .st-side { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; position:sticky; top:16px; }
+    .st-sidehead { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:700; margin:0 0 10px; }
+    .st-side-bar { display:flex; gap:8px; align-items:center; }
+    .st-side-bar input { flex:1; min-width:0; padding:9px 12px; border-radius:9px; border:1px solid var(--border); background:var(--bg2); color:var(--text); font-size:13.5px; }
+    .st-side-bar input:focus { outline:none; border-color:var(--accent); }
+    .st-side-go, .st-side-caret { flex:none; width:38px; height:38px; padding:0; border:none; border-radius:9px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+    .st-side-go { background:var(--accent); color:#fff; }
+    .st-side-caret { background:var(--bg2); border:1px solid var(--border); color:var(--text); }
+    .st-caret { transition:transform .2s; font-size:12px; }
+    .st-side:not(.collapsed) .st-caret { transform:rotate(180deg); }  /* down when minimized, up when expanded */
+    #stNetWrap { margin-top:0; }
+    .st-side-bar:not(.off) + #stNetWrap { margin-top:12px; }
+    .st-side-bar.off { display:none; }
+    .st-side.collapsed #stNetWrap { display:none; }
+    .st-netbtn { display:flex; justify-content:space-between; gap:8px; width:100%; text-align:left; background:transparent; border:none; color:var(--text); font:inherit; font-size:13.5px; padding:7px 9px; border-radius:8px; cursor:pointer; }
+    .st-netbtn:hover { background:rgba(127,127,127,.08); }
+    .st-netbtn.active { background:var(--accent2); color:#fff; }
+    .st-netbtn .ct { color:var(--muted); font-size:12px; } .st-netbtn.active .ct { color:#fff; opacity:.85; }
+    /* pagination */
+    .st-pages { display:flex; gap:6px; justify-content:center; margin-top:24px; flex-wrap:wrap; }
+    .st-pages button { min-width:34px; padding:7px 10px; border-radius:8px; border:1px solid var(--border); background:var(--card); color:var(--text); cursor:pointer; font:inherit; font-size:13px; }
+    .st-pages button.active { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; }
+    .st-state { text-align:center; color:var(--muted); padding:60px 20px; }
+    .st-state i { display:block; font-size:32px; margin-bottom:12px; opacity:.5; }
+    .spin { animation:sp 1s linear infinite; } @keyframes sp { to { transform:rotate(360deg); } }
+    /* watch modal */
+    /* full-window player modal */
+    .st-modal { position:fixed; inset:0; background:#05070d; z-index:1000; }
+    .st-modal[hidden]{ display:none; }
+    .st-stage { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:46px 20px; z-index:1; }
+    .st-frame { width:100%; max-width:1380px; aspect-ratio:16/9; max-height:100%; background:#000; border-radius:8px; overflow:hidden; }
+    .st-frame iframe { width:100%; height:100%; border:0; }
+    /* Prev/Next through the current result set — click ‹ / › to step to the previous/next video.
+       ⛔ class is st-PNAV (NOT st-nav — that's the hamburger nav drawer #stNav; a collision broke it once). */
+    .st-pnav { position:absolute; top:50%; transform:translateY(-50%); z-index:1003; width:46px; height:64px; border:none; border-radius:9px; background:rgba(12,18,28,.62); color:#fff; font-size:34px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .15s; }
+    .st-pnav:hover { background:rgba(18,211,154,.85); color:#04120c; }
+    .st-pnav-prev { left:14px; } .st-pnav-next { right:14px; }
+    @media (max-width:820px){ .st-pnav { width:38px; height:52px; font-size:26px; } .st-pnav-prev { left:6px; } .st-pnav-next { right:6px; } }
+    /* Next steps — the video's Actions (Learn More / Read / Buy / …), resolved from its owner's Creator Studio. */
+    .st-act { display:flex; align-items:center; gap:10px; width:100%; text-align:left; font:inherit; background:#12233a; border:1px solid #24405f; border-radius:9px; padding:9px 11px; margin-bottom:8px; color:#fff; cursor:pointer; text-decoration:none; }
+    .st-act:hover { border-color:var(--accent); }
+    .st-act i.st-act-ic { width:30px; height:30px; border-radius:7px; background:rgba(160,107,255,.16); color:#c7a6ff; display:flex; align-items:center; justify-content:center; flex:none; font-size:13px; }
+    .st-act .st-act-t { flex:1; min-width:0; }
+    .st-act .st-act-t b { display:block; font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .st-act .st-act-t span { display:block; font-size:11px; color:#9fb4c9; }
+    .st-act .st-act-pri { font-size:9px; font-weight:800; color:#12d39a; border:1px solid #12d39a66; border-radius:8px; padding:1px 5px; }
+    /* top controls */
+    .st-modal-info { position:absolute; top:9px; left:50%; transform:translateX(-50%); z-index:1004; width:30px; height:26px; border:1px solid rgba(255,255,255,.55); border-radius:5px; background:rgba(0,0,0,.45); color:#fff; font:italic 700 14px Georgia,'Times New Roman',serif; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+    .st-modal-info:hover, .st-modal.info-open .st-modal-info { background:var(--accent); border-color:var(--accent); }
+    .st-x { position:absolute; top:8px; right:14px; z-index:1004; background:none; border:none; color:#fff; font-size:28px; line-height:1; cursor:pointer; }
+    /* dim + info overlays (shown when info-open) */
+    .st-scrim { position:absolute; inset:0; z-index:1002; background:rgba(0,0,0,.5); opacity:0; pointer-events:none; transition:opacity .2s; }
+    .st-modal.info-open .st-scrim { opacity:1; pointer-events:auto; }
+    .st-modal .st-meta { position:absolute; top:44px; left:0; right:0; z-index:1003; text-align:center; padding:0 336px 0 20px; opacity:0; pointer-events:none; transition:opacity .2s; }
+    .st-modal.info-open .st-meta { opacity:1; }
+    .st-modal .st-meta-title { font-weight:800; font-size:16px; letter-spacing:.05em; text-transform:uppercase; line-height:1.3; }
+    .st-modal .st-meta-sub { color:var(--muted); font-size:13px; margin-top:4px; }
+    .st-aside { position:absolute; top:0; right:0; bottom:0; width:316px; z-index:1003; background:rgba(8,12,22,.94); border-left:1px solid var(--border); padding:58px 16px 18px; overflow-y:auto; display:flex; flex-direction:column; gap:14px; transform:translateX(100%); transition:transform .22s; }
+    .st-modal.info-open .st-aside { transform:none; }
+    .st-aside .st-side-bar input { background:var(--card); }
+    .st-aside-sec { border-top:1px solid var(--border); padding-top:13px; }
+    .st-aside-label { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:700; margin-bottom:7px; }
+    .st-aside-val { font-size:14px; margin-bottom:10px; word-break:break-word; }
+    .st-aopt { display:block; width:100%; text-align:center; font:inherit; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.03em; padding:11px 10px; border-radius:7px; border:none; cursor:pointer; margin-bottom:9px; color:#fff; background:var(--accent2); }
+    .st-aopt:last-child { margin-bottom:0; }
+    .st-aopt:hover { filter:brightness(1.08); }
+    .st-aopt-blue { background:var(--accent); }
+    .st-aopt-green { background:#16a34a; }
+    .st-help { color:var(--accent); cursor:pointer; margin-left:6px; font-size:13px; }
+    .st-help:hover { filter:brightness(1.2); }
+    .st-help-overlay { position:fixed; inset:0; background:rgba(0,0,0,.8); z-index:2000; display:flex; align-items:center; justify-content:center; padding:24px; }
+    .st-help-box { position:relative; width:100%; max-width:900px; }
+    .st-help-x { position:absolute; top:-34px; right:0; background:transparent; border:none; color:#fff; font-size:28px; line-height:1; cursor:pointer; }
+    .st-help-vid { position:relative; padding-top:56.25%; background:#000; border-radius:10px; overflow:hidden; }
+    .st-help-vid iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+    .st-aopt[data-soon] { opacity:.5; cursor:not-allowed; }
+    .st-aopt[data-soon]:hover { filter:none; }
+    .st-aside-out { display:block; text-align:center; color:var(--accent); font-size:13px; margin-top:auto; padding-top:8px; }
+    @media (max-width:680px){ .st-modal .st-meta { padding:0 20px; } .st-aside { width:100%; } }
+  </style>
+    <meta name="title" content="SearchTube | Search Videos Across the Internet Television Ecosystem" />
+    <meta name="description" content="SearchTube is the universal search engine for Internet television. Search videos, channels, and streaming networks across YouTube, Vimeo, Dailymotion, AVideo platforms, and the WWBN ecosystem from one unified search experience." />
+    <meta name="keywords" content="SearchTube, video search engine, internet television, streaming search, online video search, YouTube search, Vimeo search, Dailymotion search, AVideo search, WWBN, Open Video Platform, OVP, IPTV, OTT, streaming channels, video discovery, content discovery" />
+    <meta name="author" content="Peach Wiz, Inc." />
+    <meta name="publisher" content="Peach Wiz, Inc." />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="language" content="English" />
+    <meta name="revisit-after" content="1 day" />
+    <link rel="canonical" href="https://searchtube.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SearchTube" />
+    <meta property="og:title" content="SearchTube | Universal Search for Internet Television" />
+    <meta property="og:description" content="Search videos, channels, and streaming platforms across the Internet television ecosystem. Discover content from YouTube, Vimeo, Dailymotion, AVideo, and thousands of streaming networks through one unified search engine." />
+    <meta property="og:url" content="https://searchtube.com/" />
+    <meta property="og:image" content="https://storage.googleapis.com/haise-user-uploads/tenants/43/branding/logo_medium.png" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="SearchTube | Universal Search for Internet Television" />
+    <meta name="twitter:description" content="The search engine for Internet television. Search videos, channels, and streaming platforms from one unified interface." />
+    <meta name="twitter:image" content="https://storage.googleapis.com/haise-user-uploads/tenants/43/branding/logo_medium.png" />
+    <meta name="twitter:site" content="@SearchTube" />
+    <meta name="twitter:creator" content="@SearchTube" />
+    <meta name="theme-color" content="#0B1320" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="SearchTube" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"SearchTube","url":"https://searchtube.com/","alternateName":"SearchTube Search Engine","description":"SearchTube is the universal search engine for Internet television. Search videos, channels, and streaming networks across YouTube, Vimeo, Dailymotion, AVideo platforms, and the WWBN ecosystem from one unified search experience.","image":"https://storage.googleapis.com/haise-user-uploads/tenants/43/branding/logo_medium.png","publisher":{"@type":"Organization","name":"Peach Wiz, Inc.","logo":{"@type":"ImageObject","url":"https://storage.googleapis.com/haise-user-uploads/tenants/43/branding/logo_medium.png"}},"potentialAction":{"@type":"SearchAction","target":"https://searchtube.com/search?q={search_term_string}","query-input":"required name=search_term_string"}}</script>
+  </head>
+<body>
+  <div class="st-top">
+    <button class="st-burger" id="stBurger" type="button" aria-label="Open menu"><i class="fas fa-bars"></i></button>
+    <div class="st-topwrap">
+      <div class="st-logo" id="stHome"><img src="/searchtube/images/searchtube-webbrand.png" style="height:60px;"/></div>
+      <form class="st-search" id="stForm">
+        <input id="stQ" type="search" placeholder="Search videos & channels…" autocomplete="off">
+        <button type="submit"><i class="fas fa-magnifying-glass"></i></button>
+      </form>
+      <button class="st-searchtoggle" id="stSearchToggle" type="button" aria-label="Search"><i class="fas fa-magnifying-glass"></i></button>
+    </div>
+  </div>
+  <div class="video-bg-container" id="stLanding">
+    <!-- IMAGE (poster) is the in-layer fallback; the video plays on top when the device allows it. -->
+    <video id="stVideo" class="video-bg" autoplay muted loop playsinline
+           poster="/searchtube/images/homea.jpg" preload="metadata">
+      <source src="/searchtube/media/SearchTubeCover.mp4" type="video/mp4">
+    </video>
+    <div class="content-overlay">
+      <h1>Search<span>Tube</span></h1>
+      <form id="stHeroForm" class="st-herosearch">
+        <input id="stHeroQ" type="search" placeholder="Search videos & channels…" autocomplete="off">
+        <button type="submit" aria-label="Search"><i class="fas fa-magnifying-glass"></i></button>
+      </form>
+      <p>Looking for a video or channel?</p>
+      <p class="st-tagline">SearchTube searches every network in the WWBN registry.</p>
+    </div>
+  </div>
+  <div class="st-body" id="stBody" hidden>
+    <div id="stView" hidden>
+      <div class="st-meta" id="stMetaLine"></div>
+      <div class="st-cols">
+        <div>
+          <div class="st-list" id="stList"></div>
+          <div class="st-pages" id="stPages"></div>
+        </div>
+        <div class="st-side">
+          <form class="st-side-bar off" id="stSideForm">
+            <input id="stSideQ" type="search" placeholder="Search videos & channels…" autocomplete="off">
+            <button type="submit" class="st-side-go" title="Search"><i class="fas fa-search"></i></button>
+            <button type="button" class="st-side-caret" id="stNetToggle" title="Show networks"><i class="fas fa-chevron-down st-caret"></i></button>
+          </form>
+          <div id="stNetWrap">
+            <div class="st-sidehead">Networks</div>
+            <div id="stNets"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="st-state" id="stState" hidden></div>
+  </div>
+
+  <!-- left navigation drawer -->
+  <div class="st-nav-scrim" id="stNavScrim" hidden></div>
+  <nav class="st-nav" id="stNav" aria-hidden="true">
+    <div class="st-nav-head">
+      <span class="st-nav-brand">Search<b>Tube</b></span>
+      <button class="st-nav-x" id="stNavX" type="button" aria-label="Close menu">&times;</button>
+    </div>
+    <a class="st-nav-link" href="/searchtube/"><i class="fas fa-house"></i> Home</a>
+    <a class="st-nav-link" href="/searchtube/info.html"><i class="fas fa-circle-info"></i> About SearchTube</a>
+    <a class="st-nav-link" href="https://wwbn.com" target="_blank"><i class="fas fa-network-wired"></i> WWBN Registry</a>
+    <a class="st-nav-link" href="https://avideo.tube" target="_blank"><i class="fas fa-network-wired"></i> AVideo Platform</a>
+    <a class="st-nav-link" href="https://os.tv" target="_blank"><i class="fas fa-network-wired"></i> Online Streaming TV</a>
+  </nav>
+
+  <div class="st-modal" id="stModal" hidden>
+    <button class="st-modal-info" id="stModalInfo" type="button" title="Info &amp; options" aria-label="Info and options">i</button>
+    <button class="st-x" id="stModalX" type="button" title="Close" aria-label="Close">&times;</button>
+    <div class="st-scrim" id="stModalScrim"></div>
+    <div class="st-meta" id="stModalMeta">
+      <div class="st-meta-title" id="stModalT"></div>
+      <div class="st-meta-sub" id="stModalChan"></div>
+    </div>
+    <div class="st-stage">
+      <button class="st-pnav st-pnav-prev" id="stModalPrev" type="button" title="Previous result" aria-label="Previous result" hidden>&lsaquo;</button>
+      <div class="st-frame"><iframe id="stModalFrame" allow="autoplay; fullscreen; picture-in-picture; encrypted-media; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <button class="st-pnav st-pnav-next" id="stModalNext" type="button" title="Next result" aria-label="Next result" hidden>&rsaquo;</button>
+    </div>
+    <aside class="st-aside" id="stModalAside">
+      <form class="st-side-bar" id="stModalForm">
+        <input id="stModalQ" type="search" placeholder="Search videos &amp; channels…" autocomplete="off">
+        <button type="submit" class="st-side-go" title="Search"><i class="fas fa-search"></i></button>
+      </form>
+      <div class="st-aside-sec">
+        <div class="st-aside-label">Channel</div>
+        <div class="st-aside-val" id="stModalChan2">—</div>
+        <button class="st-aopt" type="button" id="stModalMoreChan" title="See more from this channel"><i class="fas fa-tv"></i> More from channel</button>
+      </div>
+      <div class="st-aside-sec">
+        <div class="st-aside-label">Network</div>
+        <div class="st-aside-val" id="stModalNet">—</div>
+      </div>
+      <div class="st-aside-sec">
+        <div class="st-aside-label">More options</div>
+        <button class="st-aopt" type="button" id="stModalMore">More like this from all networks</button>
+        <button class="st-aopt st-aopt-blue" type="button" id="stModalAgain">Search again</button>
+        <button class="st-aopt" type="button" data-soon title="Coming soon">Recently viewed</button>
+      </div>
+      <div class="st-aside-sec" id="stModalActWrap" hidden>
+        <div class="st-aside-label">Next steps</div>
+        <div id="stModalActs"></div>
+      </div>
+      <div class="st-aside-sec">
+        <div class="st-aside-label">Are you the owner? <i class="fas fa-circle-question st-help" title="How claiming works (watch the guide)" onclick="openHelpVideo('ATbLd_b6m84')"></i></div>
+        <div id="stModalOwn"></div>
+      </div>
+      <a class="st-aside-out" id="stModalOut" href="#" target="_blank" rel="noopener">Open at network ↗</a>
+    </aside>
+  </div>
+
+  <script>
+  (function () {
+    const FEED = '/api/public/wwbn/searchtube';
+    const PER = 12;
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    const F = (r, ...ks) => { for (const k of ks) if (r[k] != null && r[k] !== '') return r[k]; return ''; };
+    let all = [], curQ = '', netFilter = '', page = 1, currentSlot = null, curVideos = [];
+
+    // WWBN registry base — the claim flow ALWAYS lives on wwbn.com (the canonical registry), never on
+    // the SearchTube surface (searchtube.com, os.tv, localhost, embeds…). (operator 2026-06-28)
+    const WWBN_BASE = 'https://wwbn.com';
+
+    // Landing = the video/image hero. Hide + PAUSE the video when results show
+    // (saves battery/CPU on mobile + stops a hidden video decoding); play on return.
+    function setLanding(show) {
+      const el = $('stLanding'); if (el) el.hidden = !show;
+      const b = $('stBody'); if (b) b.hidden = show;     // results area only takes space when NOT on the landing
+      const v = $('stVideo'); if (v) { try { show ? v.play().catch(() => {}) : v.pause(); } catch (e) {} }
+    }
+
+    function highlight(text, q) {
+      const safe = esc(text);
+      const terms = (q || '').trim().split(/\s+/).filter(Boolean).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      return terms.length ? safe.replace(new RegExp('(' + terms.join('|') + ')', 'gi'), '<mark class="hl">$1</mark>') : safe;
+    }
+    function embedify(url) {
+      if (!url) return '';
+      let m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([\w-]{6,})/); if (m) return 'https://www.youtube.com/embed/' + m[1];
+      m = url.match(/dailymotion\.com\/(?:video|embed\/video)\/([a-z0-9]+)/i); if (m) return 'https://geo.dailymotion.com/player.html?video=' + m[1];
+      m = url.match(/vimeo\.com\/(?:video\/)?(\d+)/); if (m) return 'https://player.vimeo.com/video/' + m[1];
+      m = url.match(/^(https?:\/\/[^\/]+)\/video\/(\d+)/); if (m) return m[1] + '/videoEmbed/' + m[2];   // AVideo
+      return url;
+    }
+    const fmtDate = d => { if (!d) return ''; const t = new Date(d); return isNaN(t) ? '' : t.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }); };
+
+    function rowHtml(r) {
+      const net = F(r, 'source') || 'Network';
+      const chan = F(r, 'channels', 'channel');
+      // Channel claim needs a RESOLVABLE id (external channel id / @handle), NOT the display name —
+      // the backend normalizeRef() turns a spaced name like "Avatar Metal" into an invalid @handle. (2026-06-29)
+      const chanId = F(r, 'external_channel_id') || F(r, 'channel_handle') || chan || '';
+      const date = fmtDate(F(r, 'published_date'));
+      const thumb = F(r, 'thumbnail', 'image');
+      const wurl = F(r, 'url', 'video_url', 'redirect', 'detail_url');
+      const embed = F(r, 'embed_url') || embedify(wurl);
+      const dataOwn = ' data-netid="' + esc(F(r, 'network_id')) + '" data-neturl="' + esc(F(r, 'network_url')) + '" data-ownerstatus="' + esc(F(r, 'owner_status')) + '" data-chanref="' + esc(chan || '') + '" data-chanid="' + esc(chanId) + '" data-chanreg="' + (r._channel_registered === true ? '1' : '') + '" data-chanownerstatus="' + esc(r._channel_owner_status || '') + '" data-extid="' + esc(F(r, 'external_content_id')) + '"';
+      const img = thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" onerror="this.style.display='none'">` : '';
+      const chanReg = r._channel_registered === true;
+      // A channel name is a LINK only when the channel is registered + indexed in the WWBN registry
+      // (clicking opens the channel via registry resolution). Otherwise it's just a name → plain text.
+      const chanLogo = (r._channel_logo && chan) ? `<img class="st-chlogo" src="${esc(r._channel_logo)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
+      const chanLink = chan
+        ? (chanLogo + (chanReg
+            ? `<a class="st-chan" href="?q=${encodeURIComponent(chan)}" title="Open the ${esc(chan)} channel">${esc(chan)}</a>`
+            : `<span class="st-chan st-chan-plain" title="This channel isn't registered in the WWBN registry yet">${esc(chan)}</span>`))
+        : '';
+      const meta = [`<span class="net">${esc(net)}</span>`, chanLink, date].filter(Boolean).join('<span>·</span>');
+      return `<div class="st-row">
+        <div class="st-rtitle">${highlight(F(r, 'title') || 'Untitled', curQ)}</div>
+        <div class="st-rthumb" data-embed="${esc(embed)}" data-out="${esc(wurl)}" data-title="${esc(F(r,'title'))}" data-net="${esc(net)}" data-chan="${esc(chan || '')}"${dataOwn}>${img}<div class="pl"><i class="fas fa-circle-play"></i></div></div>
+        <div class="st-rbody">
+          <div class="st-rmeta">${meta}</div>
+          <div class="st-rdesc">${highlight(F(r, 'description'), curQ)}</div>
+          <div class="st-ract">
+            <button class="st-btn st-btn-primary" data-embed="${esc(embed)}" data-out="${esc(wurl)}" data-title="${esc(F(r,'title'))}" data-net="${esc(net)}" data-chan="${esc(chan || '')}"${dataOwn}><i class="fas fa-play"></i> Watch</button>
+            <a class="st-btn st-btn-ghost" href="${esc(wurl)}" target="_blank" rel="noopener"><i class="fas fa-up-right-from-square"></i> Watch at ${esc(net)}</a>
+            ${(F(r, 'network_id') && chan && (!chanReg || r._channel_owner_status === 'unclaimed')) ? `<a class="st-btn st-btn-ghost st-btn-own" target="_blank" rel="noopener" href="${WWBN_BASE}/claim-channel/?channel=${encodeURIComponent(chanId)}&network=${encodeURIComponent(F(r, 'network_id'))}&video=${encodeURIComponent(wurl || '')}" title="Are you the owner? Claim &amp; manage this channel"><i class="fas fa-hand-pointer"></i> Claim this channel</a>` : ''}
+          </div>
+        </div></div>`;
+    }
+
+    function render() {
+      const cf = curChannel ? curChannel.toLowerCase().trim() : '';
+      const filtered = all.filter(r => {
+        if (netFilter && (F(r, 'source') || 'Network') !== netFilter) return false;
+        if (cf) { const c = String(F(r, 'channels', 'channel') || '').toLowerCase().trim(); if (!(c && (c === cf || c.includes(cf) || cf.includes(c)))) return false; }
+        return true;
+      });
+      curVideos = filtered.filter(r => !!resultArgs(r).embed);   // full playable set (all pages) → Prev/Next steps through it
+      const pages = Math.max(1, Math.ceil(filtered.length / PER));
+      if (page > pages) page = 1;
+      const slice = filtered.slice((page - 1) * PER, page * PER);
+      let prevTier = null;
+      $('stList').innerHTML = slice.map((r) => {
+        const m = r._matched !== false;
+        let div = '';
+        if (curQ && prevTier === true && m === false) {
+          div = '<div class="st-tier-divider">Related — returned by these networks, but not a direct match for “' + esc(curQ) + '”</div>';
+        }
+        prevTier = m;
+        return div + rowHtml(r);
+      }).join('') || '<div class="st-state">No results in this network.</div>';
+      currentSlot = null; // list rebuilt → old iframe destroyed (stopped); clear the ref
+      // network counts
+      const counts = {};
+      all.forEach(r => { const n = F(r, 'source') || 'Network'; counts[n] = (counts[n] || 0) + 1; });
+      const nets = ['<button class="st-netbtn ' + (netFilter === '' ? 'active' : '') + '" data-net=""><span>All Networks</span><span class="ct">' + all.length + '</span></button>']
+        .concat(Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([n, c]) =>
+          `<button class="st-netbtn ${netFilter === n ? 'active' : ''}" data-net="${esc(n)}"><span>${esc(n)}</span><span class="ct">${c}</span></button>`));
+      $('stNets').innerHTML = nets.join('');
+      // pagination
+      $('stPages').innerHTML = pages > 1 ? Array.from({ length: pages }, (_, i) =>
+        `<button class="${i + 1 === page ? 'active' : ''}" data-pg="${i + 1}">${i + 1}</button>`).join('') : '';
+      const direct = filtered.filter(r => r._matched !== false).length;
+      $('stMetaLine').innerHTML = `<b>${filtered.length}</b> result${filtered.length === 1 ? '' : 's'}${curQ && direct < filtered.length ? ` <span style="color:var(--text-secondary,#9aa3af)">(${direct} direct)</span>` : ''}${curQ ? ' for “' + esc(curQ) + '”' : ''}${netFilter ? ' · ' + esc(netFilter) : ''}`;
+    }
+
+    let curChannel = null, curChannelNet = '';
+    async function search(q) {
+      curQ = q; netFilter = ''; page = 1; curChannel = null;
+      $('stQ').value = q; $('stSideQ').value = q;   // keep both search inputs in sync
+      setLanding(false); $('stView').hidden = true;
+      $('stState').hidden = false; $('stState').innerHTML = '<i class="fas fa-spinner spin"></i>Searching every network…';
+      let body;
+      try { body = await (await fetch(FEED + '?q=' + encodeURIComponent(q))).json(); }
+      catch { $('stState').innerHTML = '<i class="fas fa-triangle-exclamation"></i>Could not reach the feed.'; return; }
+      if (!body.ok) { $('stState').innerHTML = '<i class="fas fa-triangle-exclamation"></i>' + esc(body.error || 'Search failed'); return; }
+      all = body.results || [];
+      if (!all.length) { $('stState').innerHTML = '<i class="fas fa-magnifying-glass"></i>No results for “' + esc(q) + '”.'; return; }
+      $('stState').hidden = true; $('stView').hidden = false;
+      render();
+    }
+
+    // Channel-scoped search — clicking a channel name or "More from channel" filters SearchTube to that
+    // channel (registry-resolved network when known). Promotes channels: their content gets its own view.
+    async function channelSearch(netId, chan, netLabel) {
+      if (!chan) return;
+      closeWatch();
+      curChannel = chan; curChannelNet = netLabel || ''; netFilter = ''; page = 1;
+      history.replaceState(null, '', '?channel=' + encodeURIComponent(chan) + (netId ? '&network=' + encodeURIComponent(netId) : ''));
+      // Results already on screen → filter THEM to this channel: instant, and always includes the item
+      // you clicked. (A full channel back-catalog needs the channel registered / the media catalog.)
+      if (all.length) { setLanding(false); $('stState').hidden = true; $('stView').hidden = false; render(); window.scrollTo({ top: 0 }); return; }
+      // Deep-link with nothing loaded → best-effort registry-scoped fetch.
+      curQ = ''; $('stQ').value = ''; $('stSideQ').value = '';
+      setLanding(false); $('stView').hidden = true; $('stState').hidden = false;
+      $('stState').innerHTML = '<i class="fas fa-spinner spin"></i>Loading channel…';
+      const p = new URLSearchParams(); p.set('channel', chan); if (netId) p.set('network', netId);
+      let body;
+      try { body = await (await fetch(FEED + '?' + p.toString())).json(); }
+      catch { $('stState').innerHTML = '<i class="fas fa-triangle-exclamation"></i>Could not load channel.'; return; }
+      if (!body || !body.ok) { $('stState').innerHTML = '<i class="fas fa-triangle-exclamation"></i>' + esc((body && body.error) || 'Failed'); return; }
+      all = body.results || [];
+      if (!all.length) { $('stState').innerHTML = '<i class="fas fa-magnifying-glass"></i>No videos found for channel “' + esc(chan) + '”.'; return; }
+      $('stState').hidden = true; $('stView').hidden = false; window.scrollTo({ top: 0 }); render();
+    }
+    window.channelSearch = channelSearch;
+
+    // SECURITY (2026-06-28, audit WS3): third-party feed embed_url / video_url can carry
+    // a javascript:/data: scheme. esc() escapes HTML but does NOT neutralize the scheme,
+    // so an attacker-controlled URL assigned to an iframe src or an <a href> would execute.
+    // Allow ONLY http(s) into those sinks; everything else collapses to ''.
+    function safeUrl(u) {
+      if (!u) return '';
+      try { const x = new URL(u, location.href); return (x.protocol === 'http:' || x.protocol === 'https:') ? x.href : ''; }
+      catch { return ''; }
+    }
+
+    let modalCtx = {};
+    function openWatch(embed, out, title, net, chan, own, extid) {
+      own = own || {};
+      modalCtx = { embed, out, title: title || '', net: net || '', chan: chan || '', netId: own.netId || '', netUrl: own.netUrl || '', extid: extid || '' };
+      $('stModalT').textContent = title || 'Now playing';
+      $('stModalChan').textContent = chan || '';
+      $('stModalNet').textContent = net || '—';
+      $('stModalChan2').textContent = chan || '—';
+      $('stModalOut').href = safeUrl(out) || '#';
+      $('stModalQ').value = curQ || '';
+      $('stModalFrame').src = safeUrl(embed) || safeUrl(out) || '';
+      renderOwn(own, chan, out);
+      updateNav();          // show/position Prev/Next for the current result set
+      loadStActions(extid); // the video's Actions (Next steps) → sidebar
+      $('stModal').classList.remove('info-open');   // start clean (info closed)
+      $('stModal').hidden = false;
+    }
+    // Reconstruct the watch args for a raw feed result (mirrors rowHtml) — used by Prev/Next to open a sibling result.
+    function resultArgs(r) {
+      const chan = F(r, 'channels', 'channel');
+      const chanId = F(r, 'external_channel_id') || F(r, 'channel_handle') || chan || '';
+      const wurl = F(r, 'url', 'video_url', 'redirect', 'detail_url');
+      return {
+        embed: F(r, 'embed_url') || embedify(wurl), out: wurl, title: F(r, 'title'), net: F(r, 'source') || 'Network', chan: chan || '',
+        own: { netId: F(r, 'network_id'), netUrl: F(r, 'network_url'), ownerStatus: F(r, 'owner_status'), chanRef: chan || '', chanId: chanId, chanReg: r._channel_registered === true, chanOwnerStatus: r._channel_owner_status || '' },
+        extid: F(r, 'external_content_id')
+      };
+    }
+    function openResult(r) { const a = resultArgs(r); openWatch(a.embed, a.out, a.title, a.net, a.chan, a.own, a.extid); }
+    function curIndex() { return (!curVideos.length || !modalCtx) ? -1 : curVideos.findIndex(r => (F(r, 'url', 'video_url', 'redirect', 'detail_url') || '') === modalCtx.out); }
+    function navResult(dir) { const i = curIndex(); if (i < 0) return; const j = i + dir; if (j < 0 || j >= curVideos.length) return; openResult(curVideos[j]); }
+    function updateNav() {
+      const i = curIndex(), n = curVideos.length, prev = $('stModalPrev'), next = $('stModalNext');
+      if (prev) prev.hidden = !(n > 1 && i > 0);
+      if (next) next.hidden = !(n > 1 && i >= 0 && i < n - 1);
+    }
+    // The video's Actions (Learn More / Read / Buy / …), resolved from the owner's Creator Studio via the platform id.
+    function loadStActions(extid) {
+      const wrap = $('stModalActWrap'), box = $('stModalActs');
+      if (wrap) wrap.hidden = true; if (box) box.innerHTML = '';
+      if (!extid) return;
+      fetch('/api/ostv/actions?external_id=' + encodeURIComponent(extid), { credentials: 'include' })
+        .then(r => r.ok ? r.json() : null).then(d => {
+          if (!d || !d.success || !box || modalCtx.extid !== extid) return;   // ignore if the user navigated on
+          const acts = d.actions || [];
+          if (!acts.length) return;
+          box.innerHTML = acts.map(a => {
+            const href = a.kind === 'external' ? safeUrl(a.url) : ('/ostv/?content=' + encodeURIComponent(extid));
+            return '<a class="st-act" href="' + esc(href) + '" target="_blank" rel="noopener">'
+              + '<i class="st-act-ic ' + esc(a.icon || 'fas fa-bolt') + '"></i>'
+              + '<span class="st-act-t"><b>' + esc(a.title) + '</b><span>' + esc(a.label || '') + '</span></span>'
+              + (a.is_primary ? '<span class="st-act-pri">PRIMARY</span>' : '') + '</a>';
+          }).join('');
+          if (wrap) wrap.hidden = false;
+        }).catch(() => {});
+    }
+    // Discovery-first acquisition: state-aware "Own this …" links into the user-side claim flow.
+    // Explainer: opens the "how claiming works" guide video in a lightbox.
+    window.openHelpVideo = function (id) {
+      const mf = document.getElementById('stModalFrame');
+      if (mf && mf.src) { mf.dataset.saved = mf.src; mf.src = ''; }  // stop the main player (universal — blanks any embed)
+      let o = document.getElementById('stHelp');
+      if (!o) { o = document.createElement('div'); o.id = 'stHelp'; o.className = 'st-help-overlay'; o.addEventListener('click', (e) => { if (e.target === o) closeHelpVideo(); }); document.body.appendChild(o); }
+      o.innerHTML = '<div class="st-help-box"><button class="st-help-x" title="Close" onclick="closeHelpVideo()">&times;</button>'
+        + '<div class="st-help-vid"><iframe src="https://www.youtube.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div></div>';
+    };
+    window.closeHelpVideo = function () {
+      const o = document.getElementById('stHelp'); if (o) o.remove();
+      const mf = document.getElementById('stModalFrame'); if (mf && mf.dataset.saved) { mf.src = mf.dataset.saved; delete mf.dataset.saved; }  // restore the main player (paused, ready)
+    };
+    function renderOwn(own, chan, vid) {
+      const box = $('stModalOwn'); if (!box) return;
+      const st = own.ownerStatus || '', netUrl = own.netUrl || '', netId = own.netId || '', chanRef = own.chanRef || chan || '';
+      let netBtn = '';
+      if (st === 'verified') netBtn = '<div class="st-aopt st-aopt-green" style="cursor:default;opacity:.85"><i class="fas fa-circle-check"></i> Verified owner</div>';
+      else if (st === 'claim_pending') netBtn = '<div class="st-aopt" style="cursor:default;background:#b45309"><i class="fas fa-hourglass-half"></i> Network claim in progress</div>';
+      else if (st === 'disputed') netBtn = '<div class="st-aopt" style="cursor:default;background:#b91c1c"><i class="fas fa-gavel"></i> Ownership disputed</div>';
+      else if (netUrl) netBtn = '<a class="st-aopt st-aopt-green" target="_blank" rel="noopener" style="text-decoration:none" href="' + WWBN_BASE + '/claim-network/?claim_url=' + encodeURIComponent(netUrl) + '"><i class="fas fa-hand-pointer"></i> Claim this network</a>';
+      // A registered channel is already in the WWBN registry — offer to claim it ONLY when it's still UNCLAIMED
+      // (operator-seeded Broadcast Allocation Node); a verified/claimed one just shows its status.
+      let chanBtn = '';
+      const claimHref = WWBN_BASE + '/claim-channel/?channel=' + encodeURIComponent(own.chanId || chanRef) + '&network=' + encodeURIComponent(netId) + '&video=' + encodeURIComponent(vid || '');
+      if (own.chanReg) {
+        chanBtn = own.chanOwnerStatus === 'verified'
+          ? '<div class="st-aopt st-aopt-green" style="cursor:default;opacity:.85"><i class="fas fa-circle-check"></i> Verified channel</div>'
+          : own.chanOwnerStatus === 'unclaimed'
+            ? '<a class="st-aopt st-aopt-blue" target="_blank" rel="noopener" style="text-decoration:none" href="' + claimHref + '"><i class="fas fa-hand-pointer"></i> Claim this channel</a>'
+            : '<div class="st-aopt st-aopt-green" style="cursor:default;opacity:.85"><i class="fas fa-circle-check"></i> In the WWBN registry</div>';
+      } else if (netId) {
+        chanBtn = '<a class="st-aopt st-aopt-blue" target="_blank" rel="noopener" style="text-decoration:none" href="' + WWBN_BASE + '/claim-channel/?channel=' + encodeURIComponent(own.chanId || chanRef) + '&network=' + encodeURIComponent(netId) + '&video=' + encodeURIComponent(vid || '') + '"><i class="fas fa-hand-pointer"></i> Claim this channel</a>';
+      }
+      box.innerHTML = (netBtn + chanBtn) || '<div style="color:var(--muted);font-size:12px">Not in the WWBN registry yet.</div>';
+    }
+    function closeWatch() { $('stModal').hidden = true; $('stModal').classList.remove('info-open'); $('stModalFrame').src = ''; }
+    function modalSearch(q) { if (!q) return; closeWatch(); history.replaceState(null, '', '?q=' + encodeURIComponent(q)); search(q); window.scrollTo({ top: 0 }); }
+
+    $('stForm').addEventListener('submit', e => { e.preventDefault(); const q = $('stQ').value.trim(); if (!q) return; history.replaceState(null, '', '?q=' + encodeURIComponent(q)); search(q); closeSearchBar(); });
+
+    // Hero (landing) search — shown on small screens, where the header search is collapsed to an icon.
+    $('stHeroForm') && $('stHeroForm').addEventListener('submit', e => { e.preventDefault(); const q = $('stHeroQ').value.trim(); if (!q) return; if ($('stQ')) $('stQ').value = q; history.replaceState(null, '', '?q=' + encodeURIComponent(q)); search(q); });
+
+    // legacy-style search toggle (narrow screens): flip between the logo and a full-width search bar
+    const stTop = document.querySelector('.st-top');
+    function closeSearchBar() { stTop.classList.remove('search-open'); $('stSearchToggle').innerHTML = '<i class="fas fa-magnifying-glass"></i>'; }
+    $('stSearchToggle').addEventListener('click', () => {
+      const open = stTop.classList.toggle('search-open');
+      $('stSearchToggle').innerHTML = open ? '<i class="fas fa-xmark"></i>' : '<i class="fas fa-magnifying-glass"></i>';
+      if (open) $('stQ').focus();
+    });
+    $('stSideForm').addEventListener('submit', e => { e.preventDefault(); const q = $('stSideQ').value.trim(); if (!q) return; history.replaceState(null, '', '?q=' + encodeURIComponent(q)); search(q); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    $('stHome').addEventListener('click', () => { history.replaceState(null, '', location.pathname); $('stView').hidden = true; $('stState').hidden = true; setLanding(true); $('stQ').value = ''; });
+
+    // left navigation drawer
+    const stNav = $('stNav'), stNavScrim = $('stNavScrim');
+    function openNav() { stNav.classList.add('open'); stNavScrim.hidden = false; stNav.setAttribute('aria-hidden', 'false'); }
+    function closeNav() { stNav.classList.remove('open'); stNavScrim.hidden = true; stNav.setAttribute('aria-hidden', 'true'); }
+    $('stBurger').addEventListener('click', openNav);
+    $('stNavX').addEventListener('click', closeNav);
+    stNavScrim.addEventListener('click', closeNav);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && stNav.classList.contains('open')) closeNav(); });
+    // Restore a card's poster — destroying the iframe stops its video (cross-origin-safe).
+    function stopInline(slot) {
+      if (!slot || !slot.dataset.playing) return;
+      if (slot._origHtml != null) slot.innerHTML = slot._origHtml;
+      delete slot.dataset.playing;
+      if (currentSlot === slot) currentSlot = null;
+    }
+    // SINGLE-PLAY: only one inline video at a time — starting a new one stops the previous.
+    function playInline(row, embed) {
+      const slot = row && row.querySelector('.st-rthumb');
+      if (!slot || !embed || slot.dataset.playing) return;
+      embed = safeUrl(embed); if (!embed) return;   // SECURITY (WS3): http(s) embeds only
+      if (currentSlot && currentSlot !== slot) stopInline(currentSlot);   // stop whatever was playing
+      slot._origHtml = slot.innerHTML;        // remember the poster so we can restore (= stop) it
+      slot.dataset.playing = '1';
+      currentSlot = slot;
+      const sep = embed.indexOf('?') >= 0 ? '&' : '?';
+      slot.innerHTML = '<iframe src="' + esc(embed) + sep + 'autoplay=1" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0;"></iframe>'
+        + '<button class="st-stop" type="button" title="Stop" aria-label="Stop">&times;</button>';
+    }
+    $('stList').addEventListener('click', e => {
+      const stop = e.target.closest('.st-stop');
+      if (stop) { e.preventDefault(); e.stopPropagation(); stopInline(stop.closest('.st-rthumb')); return; }
+      const t = e.target.closest('[data-embed]'); if (!t) return; e.preventDefault();
+      const embed = t.getAttribute('data-embed');
+      // tablet + phone: play inline in the feed (no modal); desktop: modal player.
+      if (window.matchMedia('(max-width:1024px)').matches) playInline(t.closest('.st-row'), embed);
+      else openWatch(embed, t.getAttribute('data-out'), t.getAttribute('data-title'), t.getAttribute('data-net'), t.getAttribute('data-chan'), { netId: t.getAttribute('data-netid'), netUrl: t.getAttribute('data-neturl'), ownerStatus: t.getAttribute('data-ownerstatus'), chanRef: t.getAttribute('data-chanref'), chanId: t.getAttribute('data-chanid'), chanReg: t.getAttribute('data-chanreg') === '1', chanOwnerStatus: t.getAttribute('data-chanownerstatus') || '' }, t.getAttribute('data-extid') || '');
+    });
+    // Network click → reload to a clean network-scoped URL (?q=<term>&net=<network>). A fresh load
+    // keeps the full networks panel intact and drops any stale channel scope. (operator pref 2026-06-28)
+    $('stNets').addEventListener('click', e => {
+      const b = e.target.closest('[data-net]'); if (!b) return;
+      const net = b.getAttribute('data-net');
+      const params = new URLSearchParams();
+      if (curQ) params.set('q', curQ);
+      if (net) params.set('net', net);
+      window.location.href = location.pathname + (params.toString() ? '?' + params.toString() : '');
+    });
+
+    // Networks card tracks the TOP search bar: while it's on-screen the sidebar's search bar is
+    // hidden (no duplicate) and the networks stay open; once it scrolls away the side search bar
+    // appears and (on tablet/phone) the network list minimizes. Tap the caret to expand.
+    const stSide = document.querySelector('.st-side');
+    const stSideBar = document.querySelector('.st-side-bar');
+    const stTopBar = document.querySelector('.st-top');
+    let netManualOpen = false;
+    const stNarrow = () => window.matchMedia('(max-width:820px)').matches;
+    if (stSide) {
+      $('stNetToggle').addEventListener('click', () => { netManualOpen = !stSide.classList.toggle('collapsed'); });
+      if (stTopBar && 'IntersectionObserver' in window) {
+        new IntersectionObserver(([e]) => {
+          const topVisible = e.isIntersecting;
+          if (stSideBar) stSideBar.classList.toggle('off', topVisible);       // top bar shown → hide side search
+          if (!stNarrow()) { stSide.classList.remove('collapsed'); return; }  // desktop: list always open
+          if (topVisible) { stSide.classList.remove('collapsed'); netManualOpen = false; }  // top shown → list open
+          else if (!netManualOpen) stSide.classList.add('collapsed');         // top gone → minimize list
+        }, { threshold: 0 }).observe(stTopBar);
+      } else if (stSideBar) {
+        stSideBar.classList.remove('off');   // no observer → always allow the side search
+      }
+    }
+    $('stPages').addEventListener('click', e => { const b = e.target.closest('[data-pg]'); if (b) { page = parseInt(b.getAttribute('data-pg'), 10); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
+    $('stModalX').addEventListener('click', closeWatch);
+    $('stModalInfo').addEventListener('click', () => $('stModal').classList.toggle('info-open'));
+    $('stModalScrim').addEventListener('click', () => $('stModal').classList.remove('info-open'));
+    $('stModalPrev').addEventListener('click', () => navResult(-1));
+    $('stModalNext').addEventListener('click', () => navResult(1));
+    document.addEventListener('keydown', (e) => {
+      if ($('stModal').hidden) return;
+      const tag = (document.activeElement && document.activeElement.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;   // don't hijack typing in the sidebar search
+      if (e.key === 'ArrowRight') { e.preventDefault(); navResult(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); navResult(-1); }
+    });
+    $('stModalForm').addEventListener('submit', e => { e.preventDefault(); modalSearch($('stModalQ').value.trim()); });
+    $('stModalMore').addEventListener('click', () => modalSearch(modalCtx.title));        // more like this (by title)
+    $('stModalMoreChan').addEventListener('click', () => { if (modalCtx.chan) channelSearch(modalCtx.netId, modalCtx.chan, modalCtx.net); });
+    // Clicking a channel name anywhere in the results → channel-scoped view (promotes channels).
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('[data-chanfilter]'); if (!a) return; e.preventDefault();
+      channelSearch(a.getAttribute('data-netid'), a.getAttribute('data-chanfilter'), a.getAttribute('data-netname'));
+    });
+    $('stModalAgain').addEventListener('click', () => { closeWatch(); window.scrollTo({ top: 0 }); $('stQ').focus(); });
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || $('stModal').hidden) return;
+      if ($('stModal').classList.contains('info-open')) $('stModal').classList.remove('info-open');  // Esc closes info first
+      else closeWatch();
+    });
+
+    // measure the header so the hero fills exactly viewport-minus-header (results then scroll normally)
+    function setHeaderVar() { const t = document.querySelector('.st-top'); if (t) document.documentElement.style.setProperty('--st-header', t.offsetHeight + 'px'); }
+    setHeaderVar();
+    window.addEventListener('resize', setHeaderVar);
+
+    const sp0 = new URLSearchParams(location.search);
+    const q0 = sp0.get('q'), ch0 = sp0.get('channel'), net0 = sp0.get('net');
+    if (ch0) { channelSearch(sp0.get('network'), ch0, ''); }
+    else if (q0 !== null || net0) {
+      const term = q0 || '';
+      $('stQ').value = term;
+      Promise.resolve(search(term)).then(() => { if (net0) { netFilter = net0; page = 1; render(); } });
+    }
+  })();
+  </script>
+</body>
+</html>

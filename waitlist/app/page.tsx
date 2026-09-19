@@ -120,8 +120,8 @@ export default function Home() {
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-black px-4">
       {/* ── Visible nav bar (logo + beta badge, no tabs) ── */}
-      <nav className="absolute top-0 left-0 right-0 z-20 flex h-16 items-center justify-between px-6">
-        <LogoSVG className="h-12 w-auto opacity-90" />
+      <nav className="absolute top-0 left-0 right-0 z-20 flex h-20 items-center justify-between px-6">
+        <LogoSVG className="h-16 w-auto opacity-100" />
         <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs text-white/60">
           <span className="h-1.5 w-1.5 rounded-full bg-red-600" />
           Beta launching soon
@@ -130,30 +130,30 @@ export default function Home() {
 
       {/*
         ── Blurred SaaS simulation (background) ──
-        Gaussian blur 10px, opacity 0.4 — forms visible as halos
+        Gaussian blur 3px, opacity 0.7 — forms visible through mild blur
         Animation: typing → loading → results (10s cycle)
         Cross-search: 3 canaux · 12 vidéos · 0.5s
         YouTube colors: red thumbs, dark dashboard, text-bar halos
       */}
-      <div className="absolute inset-0 pointer-events-none opacity-[0.4] blur-[10px]">
+      <div className="absolute inset-0 pointer-events-none opacity-[0.7] blur-[3px]">
         {/* Mock dashboard nav bar — uses real Logo.png */}
-        <div className="absolute top-16 left-0 right-0 h-12 border-b border-white/5">
+        <div className="absolute top-16 left-0 right-0 h-14 border-b border-white/25">
           <div className="flex h-full items-center justify-between px-6">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/Logo.png" alt="TubeTell" className="h-5 w-auto opacity-40" />
+            <img src="/images/Logo.png" alt="TubeTell" className="h-7 w-auto opacity-75" />
             <div className="flex gap-3">
-              <div className="h-3 w-8 rounded bg-white/15" />
-              <div className="h-3 w-10 rounded bg-white/15" />
+              <div className="h-4 w-14 rounded bg-white/40" />
+              <div className="h-4 w-16 rounded bg-white/40" />
             </div>
           </div>
         </div>
 
         {/* Mock search bar + active simulation (offset LEFT) */}
-        <div className="absolute top-28 left-8 w-[24rem]">
-          <div className="h-12 w-full rounded-xl border border-white/10 bg-white/10">
+        <div className="absolute top-24 left-8 w-[34rem]">
+          <div className="h-16 w-full rounded-xl border border-white/25 bg-white/20">
             <div className="flex h-full items-center justify-between px-4 py-3">
               <div className="flex items-center gap-2">
-                <span className="text-xs text-white/20">Recherche transversale</span>
+                <span className="text-sm text-white/50">Recherche transversale</span>
                 <div className="flex items-center gap-1">
                   <span className="block text-sm text-white/40">
                     {typedText}
@@ -172,10 +172,10 @@ export default function Home() {
 
           {/* Cross-search mode indicator (visible through blur) */}
           {showCrossBadge && (
-            <div className="mt-2 flex items-center gap-2 text-[10px] text-white/40">
-              <span className="flex items-center gap-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
-                <span>3 canaux · 12 vidéos · 0.5s</span>
+            <div className="mt-3 flex items-center gap-2 text-xs text-white/60">
+              <span className="flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-green-400" />
+                <span className="font-medium">3 canaux · 12 vidéos · 0.5s</span>
               </span>
             </div>
           )}
@@ -186,21 +186,21 @@ export default function Home() {
               {[0, 1, 2, 3].map((i) => (
                 <div
                   key={i}
-                  className="flex gap-3 rounded-lg border border-white/5 bg-white/10 p-2 animate-fadeInUp"
+                  className="flex gap-4 rounded-lg border border-white/15 bg-white/20 p-3 animate-fadeInUp"
                   style={{ animationDelay: `${i * 150}ms` }}
                 >
                   {/* Small YouTube-thumb placeholder (red) + channel dot */}
-                  <div className="relative h-9 w-16 flex-shrink-0 rounded bg-gradient-to-br from-red-900/40 to-red-600/30">
-                    <span className="absolute -top-1 -left-1 h-2.5 w-2.5 rounded-full border border-red-500 bg-red-600" />
+                  <div className="relative h-12 w-20 flex-shrink-0 rounded bg-gradient-to-br from-red-900/40 to-red-600/30">
+                    <span className="absolute -top-1 -left-1 h-3 w-3 rounded-full border border-red-500 bg-red-600" />
                     <div className="absolute inset-0 flex items-end p-1">
                       <span className="h-1 w-3 rounded bg-red-600/50" />
                     </div>
                   </div>
                   {/* Text bars — visible as grayish halos through blur */}
                   <div className="flex-1 space-y-1">
-                    <div className="h-2.5 w-3/4 rounded bg-white/25" />
-                    <div className="h-2 w-1/2 rounded bg-white/15" />
-                    <div className="h-2 w-full rounded bg-white/8" />
+                    <div className="h-3.5 w-3/4 rounded bg-white/40" />
+                    <div className="h-3 w-1/2 rounded bg-white/30" />
+                    <div className="h-3 w-full rounded bg-white/15" />
                   </div>
                 </div>
               ))}
@@ -212,7 +212,7 @@ export default function Home() {
       {/* ── Foreground: centered content ── */}
       <div className="relative z-10 mx-auto w-full max-w-md text-center">
         <div className="mb-10 flex justify-center">
-          <LogoSVG className="h-14 w-auto opacity-90" />
+          <LogoSVG className="h-16 w-auto opacity-100" />
         </div>
 
         <h1 className="mb-4 text-3xl font-bold">
