@@ -23,7 +23,29 @@ const QUERIES = [
   "Est-ce que le shadowban YouTube est un mythe ou une réalité ?",
 ];
 
-/* Inline SVG logo — used in nav bar + foreground (sharp, no img warnings) */
+/* Realistic YouTube-style result titles per query type (for animation) */
+const RESULT_SETS: string[][] = [
+  [
+    "SEO pour YouTube : 7 techniques pour rank #1 en 7 jours",
+    "Comment écrire des titres qui boostent le CTR de 300%",
+    "Analyse de canal : pourquoi vos titres passent à la trappe",
+    "Cas réel : de 0 à 100K abonnés grâce au bon titrage",
+  ],
+  [
+    "Top 5 tendances création de contenu cette semaine",
+    "YouTube Shorts : les nouvelles fonctionnalités à connaître",
+    "Créer un hook captivant : secret des vidéos virales",
+    "Réutiliser le son viral de demain dans vos vidéos",
+  ],
+  [
+    "Shadowban YouTube : mythe ou réalité ? Réponse factuelle",
+    "Comment détecter si vous êtes shadowbané sur votre canal",
+    "Cas réel : récupération complète du reach après shadowban",
+    "10 signes d'une distribution organique réduite",
+  ],
+];
+
+/* Inline SVG logo
 const LogoSVG = ({ className = "" }: { className?: string }) => (
   <svg className={className} width="56" height="56" viewBox="0 0 48 48" fill="none">
     <circle cx="24" cy="24" r="22" fill="#dc2626" />
@@ -120,7 +142,7 @@ export default function Home() {
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-black px-4">
       {/* ── Visible nav bar (logo + beta badge, no tabs) ── */}
-      <nav className="absolute top-0 left-0 right-0 z-20 flex h-20 items-center justify-between px-6">
+      <nav className="absolute top-0 left-0 right-0 z-20 flex h-20 items-center justify-between px-6 bg-black/80">
         <LogoSVG className="h-16 w-auto opacity-100" />
         <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs text-white/60">
           <span className="h-1.5 w-1.5 rounded-full bg-red-600" />
@@ -182,25 +204,28 @@ export default function Home() {
 
           {/* Results appear as YouTube-color halos behind blur */}
           {showResults && (
-            <div className="mt-3 space-y-2">
-              {[0, 1, 2, 3].map((i) => (
+            <div className="mt-3 space-y-3">
+              {RESULT_SETS[queryIndex].map((title: string, i: number) => (
                 <div
                   key={i}
-                  className="flex gap-4 rounded-lg border border-white/15 bg-white/20 p-3 animate-fadeInUp"
+                  className="flex items-start gap-3 opacity-0 animate-fadeInUp"
                   style={{ animationDelay: `${i * 150}ms` }}
                 >
-                  {/* Small YouTube-thumb placeholder (red) + channel dot */}
-                  <div className="relative h-12 w-20 flex-shrink-0 rounded bg-gradient-to-br from-red-900/40 to-red-600/30">
-                    <span className="absolute -top-1 -left-1 h-3 w-3 rounded-full border border-red-500 bg-red-600" />
-                    <div className="absolute inset-0 flex items-end p-1">
-                      <span className="h-1 w-3 rounded bg-red-600/50" />
+                  <div className="relative h-14 w-24 flex-shrink-0 overflow-hidden rounded-lg bg-gradient-to-br from-red-900/50 to-red-600/40">
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="h-0 w-0 border-l-[5px] border-l-white border-t-[3px] border-t-transparent border-b-[3px] border-b-transparent" />
                     </div>
+                    <span className="absolute -top-0.5 -left-0.5 h-2.5 w-2.5 rounded-full border border-red-400 bg-red-500" />
                   </div>
-                  {/* Text bars — visible as grayish halos through blur */}
-                  <div className="flex-1 space-y-1">
-                    <div className="h-3.5 w-3/4 rounded bg-white/40" />
-                    <div className="h-3 w-1/2 rounded bg-white/30" />
-                    <div className="h-3 w-full rounded bg-white/15" />
+                  <div className="flex-1">
+                    <p className="text-xs font-medium text-white/90 leading-tight line-clamp-2">
+                      {title}
+                    </p>
+                    <div className="mt-0.5 flex items-center gap-1.5 text-[10px] text-white/35">
+                      <span className="text-white/20">TubeTell Academy</span>
+                      <span className="h-1 w-1 rounded-full bg-white/30" />
+                      <span>12K vues · il y a 3 jours</span>
+                    </div>
                   </div>
                 </div>
               ))}
