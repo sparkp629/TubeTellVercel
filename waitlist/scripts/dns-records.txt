@@ -1,0 +1,37 @@
+═══════════════════════════════════════════════════════════════
+  DNS RECORDS — Resend Verification
+═══════════════════════════════════════════════════════════════
+
+⚠️  NE CLIQUEZ PAS sur "DNSSEC" (c’est pour les DS records).
+    Utilisez la section **"DNS"** → **"Add Record"** pour ces entries.
+
+────────────────────────────────────────────────────────────────
+  DOMAIN 1 : tubetell.app  (statut: partially_verified)
+  → Vercel Dashboard → Settings → Domains → tubetell.app → DNS
+────────────────────────────────────────────────────────────────
+
+[1/4] DKIM (TXT)
+  Name    : resend._domainkey
+  Value   : p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCooHAdBMYvJyNdsHTauVQfEQH2lC/gRypoDcbiagzF74a2j2Rm/nmDIn3L4yqVxskz44KX38vtD99n3tom+VoG51BhZHq9k5xAtl7DWEcOyfu1Jkc1gXGdT3a/gZZd9GkNrYNvBX3sFbqIZYZa1B01cAiLhhvfAIitTMzq4nl49wIDAQAB
+
+[2/4] Bounce (MX)
+  Name    : send
+  Priority: 10
+  Value   : feedback-smtp.us-east-1.amazonses.com
+
+[3/4] SPF (TXT)
+  Name    : send
+  Value   : v=spf1 include:amazonses.com ~all
+
+[4/4] Tracking (CNAME)
+  Name    : rsend
+  Value   : send.forge.rmta.net
+
+═══════════════════════════════════════════════════════════════
+  ÉTAPES
+═══════════════════════════════════════════════════════════════
+
+1. Vérifier les 4 records (déjà ajoutés — screenshot confirmé)
+2. Attendre propagation (5-60 min)
+3. Vérifier : npx tsx scripts/check-resend-domains.ts
+4. Si "verified" → RESEND_FROM_EMAIL=Waitlist <onboarding@tubetell.app> dans .env.local
